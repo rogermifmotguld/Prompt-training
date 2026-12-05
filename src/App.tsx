@@ -1,57 +1,67 @@
 import React, { useEffect, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw } from 'lucide-react';
-import { CLUES, DETECTIVE_ROLES, DetectiveRoleId } from './data/caseData';
-import { CaseBriefingView } from './components/CaseBriefingView';
-import { StockholmMap1986 } from './components/StockholmMap1986';
-import { PoliceReportsView } from './components/PoliceReportsView';
-import { VideoArchiveView } from './components/VideoArchiveView';
-import { InterviewsView } from './components/InterviewsView';
-import { EvidenceBoardView } from './components/EvidenceBoardView';
-import { SolveCaseModal } from './components/SolveCaseModal';
+import {
+  BATH_STEPS,
+  BathStage,
+  PET_SHOP_ITEMS,
+  PetShopItem,
+  PetShopItemId,
+  WEEKLY_MATH_SHEETS,
+  WeekdayId,
+} from './data/gameData';
+import { BathRoomStage } from './components/BathRoomStage';
+import { PetStoreView } from './components/PetStoreView';
+import { WeeklyMathView } from './components/WeeklyMathView';
 import { playClickSound } from './utils/sound';
 
-type AppTab = 'karta' | 'rapporter' | 'filmklipp' | 'forhor' | 'bevistavla';
+type AppTab = 'bath' | 'shop' | 'math';
 
-const STORAGE_KEY = 'spaning_sveavagen_1986_v1';
+const STORAGE_KEY = 'tass_och_tval_game_v1';
 
-interface SavedState {
-  started: boolean;
+interface GameState {
   activeTab: AppTab;
-  detectiveNames: Record<DetectiveRoleId, string>;
-  discoveredClues: string[];
-  visitedLocations: string[];
-  resolvedClaims: string[];
+  coins: number;
+  bathsCompleted: number;
+  bathStage: BathStage;
+  stepProgress: number;
+  ownedItems: PetShopItemId[];
+  equippedAccessories: PetShopItemId[];
+  selectedDay: WeekdayId;
+  solvedTaskIds: string[];
 }
 
-const DEFAULT_NAMES: Record<DetectiveRoleId, string> = {
-  kartspanare: DETECTIVE_ROLES[0].defaultName,
-  tekniker: DETECTIVE_ROLES[1].defaultName,
-  forhorsledare: DETECTIVE_ROLES[2].defaultName,
+const DEFAULT_STATE: GameState = {
+  activeTab: 'bath',
+  coins: 12,
+  bathsCompleted: 0,
+  bathStage: 'dirty',
+  stepProgress: 0,
+  ownedItems: [],
+  equippedAccessories: [],
+  selectedDay: 'mandag',
+  solvedTaskIds: [],
 };
 
-function loadInitialState(): SavedState {
+function loadState(): GameState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw) as SavedState;
+      return { ...DEFAULT_STATE, ...(JSON.parse(raw) as Partial<GameState>) };
     }
   } catch {
     // ignore storage read errors
   }
-  return {
-    started: false,
-    activeTab: 'karta',
-    detectiveNames: DEFAULT_NAMES,
-    discoveredClues: [],
-    visitedLocations: ['crime_scene'],
-    resolvedClaims: [],
-  };
+  return DEFAULT_STATE;
 }
 
+const TOTAL_MATH_TASKS = WEEKLY_MATH_SHEETS.reduce(
+  (sum, sheet) => sum + sheet.tasks.length,
+  0
+);
+
 export const App: React.FC = () => {
-  const [state, setState] = useState<SavedState>(() => loadInitialState());
+  const [state, setState] = useState<GameState>(() => loadState());
   const [muted, setMuted] = useState(false);
-  const [solveOpen, setSolveOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -61,89 +71,153 @@ export const App: React.FC = () => {
     }
   }, [state]);
 
-  const handleChangeName = (roleId: DetectiveRoleId, name: string) => {
-    setState((prev) => ({
-      ...prev,
-      detectiveNames: { ...prev.detectiveNames, [roleId]: name },
-    }));
-  };
-
-  const handleStartInvestigation = () => {
-    playClickSound(muted);
-    setState((prev) => ({ ...prev, started: true, activeTab: 'karta' }));
-  };
-
   const handleSwitchTab = (tab: AppTab) => {
     playClickSound(muted);
-    setState((prev) => ({ ...prev, started: true, activeTab: tab }));
+    setState((prev) => ({ ...prev, activeTab: tab }));
   };
 
-  const handleVisitLocation = (locationId: string) => {
-    setState((prev) =>
-      prev.visitedLocations.includes(locationId)
-        ? prev
-        : { ...prev, visitedLocations: [...prev.visitedLocations, locationId] }
-    );
-  };
+  const handleAdvanceBath = (amount: number) => {
+    setState((prev) => {
+      if (prev.bathStage === 'finished') return prev;
+      const nextProgress = prev.stepProgress + amount;
+      if (nextProgress < 100) {
+        return { ...prev, stepProgress: nextProgress };
+      }
 
-  const handleDiscoverClue = (clueId: string) => {
-    setState((prev) =>
-      prev.discoveredClues.includes(clueId)
-        ? prev
-        : { ...prev, discoveredClues: [...prev.discoveredClues, clueId] }
-    );
-  };
+      const stageOrder: BathStage[] = [
+        'dirty',
+        'wet',
+        'soapy',
+        'rinsed',
+        'dried',
+        'finished',
+      ];
+      const currentIdx = stageOrder.indexOf(prev.bathStage);
+      const nextStage = stageOrder[Math.min(currentIdx + 1, stageOrder.length - 1)];
+      const earnedCoins = nextStage === 'finished' ? 10 : 0;
+      const completedInc = nextStage === 'finished' ? 1 : 0;
 
-  const handleResolveClaim = (claimId: string) => {
-    setState((prev) =>
-      prev.resolvedClaims.includes(claimId)
-        ? prev
-        : { ...prev, resolvedClaims: [...prev.resolvedClaims, claimId] }
-    );
-  };
-
-  const handleResetCase = () => {
-    playClickSound(muted);
-    setSolveOpen(false);
-    setState({
-      started: false,
-      activeTab: 'karta',
-      detectiveNames: DEFAULT_NAMES,
-      discoveredClues: [],
-      visitedLocations: ['crime_scene'],
-      resolvedClaims: [],
+      return {
+        ...prev,
+        bathStage: nextStage,
+        stepProgress: 0,
+        coins: prev.coins + earnedCoins,
+        bathsCompleted: prev.bathsCompleted + completedInc,
+      };
     });
   };
 
+  const handleResetForNewBath = () => {
+    setState((prev) => ({
+      ...prev,
+      bathStage: 'dirty',
+      stepProgress: 0,
+    }));
+  };
+
+  const handleToggleAccessory = (itemId: PetShopItemId) => {
+    setState((prev) => {
+      const exists = prev.equippedAccessories.includes(itemId);
+      return {
+        ...prev,
+        equippedAccessories: exists
+          ? prev.equippedAccessories.filter((id) => id !== itemId)
+          : [...prev.equippedAccessories, itemId],
+      };
+    });
+  };
+
+  const handlePurchaseItem = (item: PetShopItem, solvedTaskId: string) => {
+    setState((prev) => {
+      if (prev.ownedItems.includes(item.id) || prev.coins < item.priceCoins) {
+        return prev;
+      }
+      const nextOwned = [...prev.ownedItems, item.id];
+      const autoEquip =
+        item.category === 'Pynt' && !prev.equippedAccessories.includes(item.id)
+          ? [...prev.equippedAccessories, item.id]
+          : prev.equippedAccessories;
+      const nextSolved = prev.solvedTaskIds.includes(solvedTaskId)
+        ? prev.solvedTaskIds
+        : [...prev.solvedTaskIds, solvedTaskId];
+
+      return {
+        ...prev,
+        coins: prev.coins - item.priceCoins,
+        ownedItems: nextOwned,
+        equippedAccessories: autoEquip,
+        solvedTaskIds: nextSolved,
+      };
+    });
+  };
+
+  const handleSolveTask = (taskId: string, dayCompletedBonus: boolean) => {
+    setState((prev) => {
+      if (prev.solvedTaskIds.includes(taskId)) {
+        return prev;
+      }
+      const bonus = dayCompletedBonus ? 5 : 0;
+      return {
+        ...prev,
+        coins: prev.coins + 2 + bonus,
+        solvedTaskIds: [...prev.solvedTaskIds, taskId],
+      };
+    });
+  };
+
+  const handleResetDayTasks = (dayId: WeekdayId) => {
+    setState((prev) => ({
+      ...prev,
+      solvedTaskIds: prev.solvedTaskIds.filter((id) => !id.startsWith(`${dayId}-`)),
+    }));
+  };
+
+  const handleResetGame = () => {
+    playClickSound(muted);
+    setState(DEFAULT_STATE);
+  };
+
   const navItems: { id: AppTab; label: string }[] = [
-    { id: 'karta', label: 'Stockholmskarta' },
-    { id: 'rapporter', label: 'Rapporter' },
-    { id: 'filmklipp', label: 'Filmklipp' },
-    { id: 'forhor', label: 'Förhör' },
-    { id: 'bevistavla', label: `Bevistavla (${state.discoveredClues.length}/${CLUES.length})` },
+    { id: 'bath', label: 'Bada hunden' },
+    { id: 'shop', label: 'Djuraffären' },
+    { id: 'math', label: 'Veckans matte' },
   ];
 
+  const bathStatusLabel =
+    state.bathStage === 'finished'
+      ? 'Ren & glad'
+      : `Steg ${
+          BATH_STEPS.findIndex((s) => {
+            const map: Record<BathStage, number> = {
+              dirty: 0,
+              wet: 1,
+              soapy: 2,
+              rinsed: 3,
+              dried: 4,
+              finished: 5,
+            };
+            return BATH_STEPS.indexOf(s) === map[state.bathStage];
+          }) + 1
+        } av ${BATH_STEPS.length}`;
+
   return (
-    <div className="min-h-screen bg-[#F1F4F8] text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-[#F6F8FB] text-slate-900 flex flex-col">
       {/* Three-Zone Top Bar */}
       <header className="bg-white border-b border-slate-200 lg:sticky lg:top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button
             type="button"
-            onClick={() => {
-              playClickSound(muted);
-              setState((prev) => ({ ...prev, started: false }));
-            }}
-            className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-[#0F1E36] hover:text-[#0369A1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => handleSwitchTab('bath')}
+            className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 hover:text-[#0284C7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Spaning Sveavägen 1986
+            Tass & Tvål
           </button>
 
-          {/* Zone 2: 5 Clean Single-Line Nav Links */}
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium">
+          {/* Zone 2: Clean Single-Line Nav Links */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
             {navItems.map((item) => {
-              const isActive = state.started && state.activeTab === item.id;
+              const isActive = state.activeTab === item.id;
               return (
                 <button
                   key={item.id}
@@ -151,7 +225,7 @@ export const App: React.FC = () => {
                   onClick={() => handleSwitchTab(item.id)}
                   className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'border-[#0F1E36] text-[#0F1E36] font-semibold'
+                      ? 'border-[#0284C7] text-slate-900 font-semibold'
                       : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
                   }`}
                 >
@@ -162,143 +236,149 @@ export const App: React.FC = () => {
           </nav>
 
           {/* Zone 3: Single Primary Action */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center shrink-0">
             <button
               type="button"
-              onClick={() => {
-                playClickSound(muted);
-                if (!state.started) {
-                  handleStartInvestigation();
-                } else {
-                  setSolveOpen(true);
-                }
-              }}
-              className="px-4 py-2 rounded-lg bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() =>
+                handleSwitchTab(state.activeTab === 'shop' ? 'bath' : 'shop')
+              }
+              className="px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {state.started ? 'Lös fallet' : 'Starta utredning'}
+              {state.activeTab === 'shop' ? 'Till badrummet' : 'Öppna Djuraffären'}
             </button>
           </div>
         </div>
 
-        {/* Mobile/Tablet Secondary Tab Bar when Investigation is Active */}
-        {state.started && (
-          <div className="lg:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-2 overflow-x-auto bg-slate-50">
-            {navItems.map((item) => {
-              const isActive = state.activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSwitchTab(item.id)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'bg-[#0F1E36] text-white'
-                      : 'bg-white text-slate-700 border border-slate-200'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {/* Mobile Secondary Tabs */}
+        <div className="md:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-2 overflow-x-auto bg-slate-50">
+          {navItems.map((item) => {
+            const isActive = state.activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSwitchTab(item.id)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-white text-slate-700 border border-slate-200'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
-      {/* Main Content */}
-      <div className="flex-1">
-        {!state.started && (
-          <CaseBriefingView
-            detectiveNames={state.detectiveNames}
-            onChangeName={handleChangeName}
-            onStartInvestigation={handleStartInvestigation}
-          />
-        )}
-
-        {state.started && state.activeTab === 'karta' && (
-          <StockholmMap1986
-            discoveredClues={state.discoveredClues}
-            visitedLocations={state.visitedLocations}
-            muted={muted}
-            onVisitLocation={handleVisitLocation}
-            onDiscoverClue={handleDiscoverClue}
-          />
-        )}
-
-        {state.started && state.activeTab === 'rapporter' && (
-          <PoliceReportsView
-            discoveredClues={state.discoveredClues}
-            muted={muted}
-            onDiscoverClue={handleDiscoverClue}
-          />
-        )}
-
-        {state.started && state.activeTab === 'filmklipp' && (
-          <VideoArchiveView
-            discoveredClues={state.discoveredClues}
-            muted={muted}
-            onDiscoverClue={handleDiscoverClue}
-          />
-        )}
-
-        {state.started && state.activeTab === 'forhor' && (
-          <InterviewsView
-            discoveredClues={state.discoveredClues}
-            resolvedClaims={state.resolvedClaims}
-            muted={muted}
-            onResolveClaim={handleResolveClaim}
-          />
-        )}
-
-        {state.started && state.activeTab === 'bevistavla' && (
-          <EvidenceBoardView
-            detectiveNames={state.detectiveNames}
-            discoveredClues={state.discoveredClues}
-            resolvedClaims={state.resolvedClaims}
-            onOpenSolveModal={() => {
-              playClickSound(muted);
-              setSolveOpen(true);
-            }}
-          />
-        )}
+      {/* Clean Unboxed Game HUD Strip */}
+      <div className="border-b border-slate-200 bg-white/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+            <span>
+              Tassmynt:{' '}
+              <strong className="font-mono text-amber-700">{state.coins} kr</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Hundens bad: <strong className="text-slate-900">{bathStatusLabel}</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              10-kompisar:{' '}
+              <strong className="text-slate-900">
+                {state.solvedTaskIds.length}/{TOTAL_MATH_TASKS}
+              </strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Prylar:{' '}
+              <strong className="text-slate-900">
+                {state.ownedItems.length}/{PET_SHOP_ITEMS.length}
+              </strong>
+            </span>
+          </div>
+          <div className="text-xs text-slate-500 tabular-nums">
+            Färdiga bad: {state.bathsCompleted}
+          </div>
+        </div>
       </div>
 
+      {/* Main Active Stage */}
+      <main className="flex-1">
+        {state.activeTab === 'bath' && (
+          <BathRoomStage
+            bathStage={state.bathStage}
+            stepProgress={state.stepProgress}
+            ownedItems={state.ownedItems}
+            equippedAccessories={state.equippedAccessories}
+            muted={muted}
+            onAdvanceBath={handleAdvanceBath}
+            onResetForNewBath={handleResetForNewBath}
+            onToggleAccessory={handleToggleAccessory}
+            onGoToShop={() => handleSwitchTab('shop')}
+          />
+        )}
+
+        {state.activeTab === 'shop' && (
+          <PetStoreView
+            coins={state.coins}
+            ownedItems={state.ownedItems}
+            equippedAccessories={state.equippedAccessories}
+            bathStage={state.bathStage}
+            selectedDay={state.selectedDay}
+            muted={muted}
+            onSelectDay={(dayId) =>
+              setState((prev) => ({ ...prev, selectedDay: dayId }))
+            }
+            onPurchaseItem={handlePurchaseItem}
+            onGoToMath={() => handleSwitchTab('math')}
+            onGoToBath={() => handleSwitchTab('bath')}
+          />
+        )}
+
+        {state.activeTab === 'math' && (
+          <WeeklyMathView
+            selectedDay={state.selectedDay}
+            solvedTaskIds={state.solvedTaskIds}
+            muted={muted}
+            onSelectDay={(dayId) =>
+              setState((prev) => ({ ...prev, selectedDay: dayId }))
+            }
+            onSolveTask={handleSolveTask}
+            onResetDayTasks={handleResetDayTasks}
+          />
+        )}
+      </main>
+
       {/* Quiet Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-12">
+      <footer className="border-t border-slate-200 bg-white mt-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <div>
-            Spaning Sveavägen 1986 · Interaktivt detektivmysterium för tre unga utredare (8–12 år)
-          </div>
+          <div>Tass & Tvål · Bada hunden och öva 10-kompisarna i djuraffären</div>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setMuted((m) => !m)}
               className="inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer"
             >
-              {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+              {muted ? (
+                <VolumeX className="w-3.5 h-3.5" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5" />
+              )}
               <span>{muted ? 'Ljud av' : 'Ljud på'}</span>
             </button>
             <button
               type="button"
-              onClick={handleResetCase}
+              onClick={handleResetGame}
               className="inline-flex items-center gap-1.5 hover:text-slate-900 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Börja om fallet</span>
+              <span>Börja om spelet</span>
             </button>
           </div>
         </div>
       </footer>
-
-      {solveOpen && (
-        <SolveCaseModal
-          detectiveNames={state.detectiveNames}
-          discoveredCount={state.discoveredClues.length}
-          totalClues={CLUES.length}
-          muted={muted}
-          onClose={() => setSolveOpen(false)}
-          onRestart={handleResetCase}
-        />
-      )}
     </div>
   );
 };

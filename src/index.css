@@ -9,7 +9,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #f1f4f8;
+    background-color: #f6f8fb;
     color: #0f172a;
     margin: 0;
     -webkit-font-smoothing: antialiased;
@@ -32,21 +32,119 @@
   text-wrap: balance;
 }
 
-/* Subtle VHS scanlines for the 1986 surveillance clip viewer */
-.vhs-scanlines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 0px,
-    rgba(255, 255, 255, 0) 2px,
-    rgba(0, 0, 0, 0.22) 3px,
-    rgba(0, 0, 0, 0.22) 4px
-  );
+@keyframes gentle-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes tail-wag {
+  0%, 100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes tail-wag-fast {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes dog-shake {
+  0%, 100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  20% {
+    transform: translateX(-5px) rotate(-4deg);
+  }
+  40% {
+    transform: translateX(5px) rotate(4deg);
+  }
+  60% {
+    transform: translateX(-4px) rotate(-3deg);
+  }
+  80% {
+    transform: translateX(4px) rotate(3deg);
+  }
+}
+
+@keyframes scrub-arm {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(8px, -6px) rotate(-10deg);
+  }
+}
+
+@keyframes celebrate-bounce {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-9px) scale(1.02);
+  }
+}
+
+@keyframes float-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-58px) scale(1.15);
+  }
+}
+
+@keyframes drop-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+@keyframes ear-perk {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes blink-eye {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
 }
 
 @keyframes pop-in {
   0% {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
   100% {
     opacity: 1;
@@ -54,28 +152,74 @@
   }
 }
 
-@keyframes stamp-slam {
-  0% {
-    opacity: 0;
-    transform: scale(1.25) rotate(-4deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(-2deg);
-  }
+.animate-gentle-bob {
+  animation: gentle-bob 2.8s ease-in-out infinite;
+}
+
+.animate-tail-wag {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: tail-wag 0.85s ease-in-out infinite;
+}
+
+.animate-tail-wag-fast {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: tail-wag-fast 0.35s ease-in-out infinite;
+}
+
+.animate-dog-shake {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: dog-shake 0.32s ease-in-out infinite;
+}
+
+.animate-scrub-arm {
+  transform-box: fill-box;
+  transform-origin: top left;
+  animation: scrub-arm 0.45s ease-in-out infinite;
+}
+
+.animate-celebrate {
+  animation: celebrate-bounce 0.7s ease-in-out infinite;
+}
+
+.animate-float-bubble {
+  animation: float-bubble 2.4s ease-out infinite;
+}
+
+.animate-drop-fall {
+  animation: drop-fall 0.85s linear infinite;
+}
+
+.animate-ear-perk {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: ear-perk 2.6s ease-in-out infinite;
+}
+
+.animate-blink {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: blink-eye 4.5s ease-in-out infinite;
 }
 
 .animate-pop-in {
   animation: pop-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-stamp {
-  animation: stamp-slam 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .animate-pop-in,
-  .animate-stamp {
+  .animate-gentle-bob,
+  .animate-tail-wag,
+  .animate-tail-wag-fast,
+  .animate-dog-shake,
+  .animate-scrub-arm,
+  .animate-celebrate,
+  .animate-float-bubble,
+  .animate-drop-fall,
+  .animate-ear-perk,
+  .animate-blink,
+  .animate-pop-in {
     animation: none !important;
   }
 }
