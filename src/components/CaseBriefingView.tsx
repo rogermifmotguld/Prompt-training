@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, FileText, Film, Users, ArrowRight, ShieldCheck } from 'lucide-react';
 import { DETECTIVE_ROLES, DetectiveRoleId } from '../data/caseData';
+import crimeSceneImg from '../assets/images/crime_scene_sveavagen_1986_1796466514005.jpg';
 
 interface CaseBriefingViewProps {
   detectiveNames: Record<DetectiveRoleId, string>;
@@ -68,7 +69,7 @@ export const CaseBriefingView: React.FC<CaseBriefingViewProps> = ({
 
         <div className="lg:col-span-5 relative min-h-[260px] lg:min-h-full bg-[#0F1E36]">
           <img
-            src="/src/assets/images/crime_scene_sveavagen_1986_1796466514005.jpg"
+            src={crimeSceneImg}
             alt="Snöig gata och stentrappa i centrala Stockholm på kvällen 1986"
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover"

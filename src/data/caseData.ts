@@ -1,3 +1,8 @@
+import bjornPortrait from '../assets/images/suspect_bjorn_holm_1796466512480.jpg';
+import henrikPortrait from '../assets/images/suspect_henrik_ek_1796466512735.jpg';
+import karinPortrait from '../assets/images/suspect_karin_sjoberg_1796466513213.jpg';
+import gregerPortrait from '../assets/images/suspect_greger_blom_1796466515400.jpg';
+
 export type DetectiveRoleId = 'kartspanare' | 'tekniker' | 'forhorsledare';
 
 export interface DetectiveRole {
@@ -573,7 +578,7 @@ export const INTERVIEWS: InterviewPerson[] = [
     role: 'Misstänkt · F.d. polis / Säkerhetsvakt',
     age: 45,
     kind: 'suspect',
-    portraitUrl: '/src/assets/images/suspect_bjorn_holm_1796466512480.jpg',
+    portraitUrl: bjornPortrait,
     coatColor: 'Påstår bara gul reflexjacka',
     shoeSize: 'Påstår 42 (egentligen 44!)',
     motiveOrContext:
@@ -620,7 +625,7 @@ export const INTERVIEWS: InterviewPerson[] = [
     role: 'Misstänkt · Teaterskådespelare',
     age: 38,
     kind: 'suspect',
-    portraitUrl: '/src/assets/images/suspect_henrik_ek_1796466512735.jpg',
+    portraitUrl: henrikPortrait,
     coatColor: 'Ljus beige trenchcoat',
     shoeSize: 'Storlek 41',
     motiveOrContext:
@@ -645,7 +650,7 @@ export const INTERVIEWS: InterviewPerson[] = [
     role: 'Misstänkt · Kriminaljournalist',
     age: 34,
     kind: 'suspect',
-    portraitUrl: '/src/assets/images/suspect_karin_sjoberg_1796466513213.jpg',
+    portraitUrl: karinPortrait,
     coatColor: 'Mörkröd ullkappa',
     shoeSize: 'Storlek 37',
     motiveOrContext:
@@ -670,7 +675,7 @@ export const INTERVIEWS: InterviewPerson[] = [
     role: 'Misstänkt · Antik- & vapenhandlare',
     age: 57,
     kind: 'suspect',
-    portraitUrl: '/src/assets/images/suspect_greger_blom_1796466515400.jpg',
+    portraitUrl: gregerPortrait,
     coatColor: 'Tweedväst & grå rock',
     shoeSize: 'Storlek 43 (gipsad högerfot)',
     motiveOrContext:

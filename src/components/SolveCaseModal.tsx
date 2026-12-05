@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, CheckCircle2, AlertCircle, Award, RotateCcw } from 'lucide-react';
 import { ACCUSATION_QUESTIONS, DETECTIVE_ROLES, DetectiveRoleId } from '../data/caseData';
+import bjornPortrait from '../assets/images/suspect_bjorn_holm_1796466512480.jpg';
 import { playClickSound, playErrorSound, playVictoryFanfare } from '../utils/sound';
 
 interface SolveCaseModalProps {
@@ -92,7 +93,7 @@ export const SolveCaseModal: React.FC<SolveCaseModalProps> = ({
 
               <div className="flex flex-col sm:flex-row gap-5 items-center sm:items-start">
                 <img
-                  src="/src/assets/images/suspect_bjorn_holm_1796466512480.jpg"
+                  src={bjornPortrait}
                   alt="Gripen misstänkt Björn Holm"
                   referrerPolicy="no-referrer"
                   className="w-28 h-28 rounded object-cover border border-slate-400 shrink-0"
