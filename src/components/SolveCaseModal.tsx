@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, CheckCircle2, AlertCircle, Award, RotateCcw } from 'lucide-react';
 import { ACCUSATION_QUESTIONS, DETECTIVE_ROLES, DetectiveRoleId } from '../data/caseData';
 import bjornPortrait from '../assets/images/suspect_bjorn_holm_1796466512480.jpg';
+import { PressConferenceFilm } from './PressConferenceFilm';
 import { playClickSound, playErrorSound, playVictoryFanfare } from '../utils/sound';
 
 interface SolveCaseModalProps {
@@ -53,7 +54,11 @@ export const SolveCaseModal: React.FC<SolveCaseModalProps> = ({
       aria-modal="true"
       aria-labelledby="solve-case-title"
     >
-      <div className="bg-white border border-slate-200 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-pop-in">
+      <div
+        className={`bg-white border border-slate-200 rounded-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-pop-in ${
+          solved ? 'max-w-4xl' : 'max-w-3xl'
+        }`}
+      >
         {/* Header */}
         <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between gap-4 sticky top-0 bg-white z-10">
           <div>
@@ -80,6 +85,9 @@ export const SolveCaseModal: React.FC<SolveCaseModalProps> = ({
 
         {solved ? (
           <div className="p-6 sm:p-8 space-y-6">
+            {/* Fictional 1986 Police Press Conference Film */}
+            <PressConferenceFilm teamNamesList={teamNamesList} muted={muted} />
+
             {/* 1986 Newspaper Front Page Celebration */}
             <div className="border-2 border-[#0F1E36] rounded-lg p-6 bg-[#FAF8F2] space-y-4">
               <div className="flex items-center justify-between border-b-2 border-[#0F1E36] pb-3">

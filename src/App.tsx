@@ -126,7 +126,7 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F1F4F8] text-slate-900 flex flex-col">
       {/* Three-Zone Top Bar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
+      <header className="bg-white border-b border-slate-200 lg:sticky lg:top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Brand Wordmark */}
           <button

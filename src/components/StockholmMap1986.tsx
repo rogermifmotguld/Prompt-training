@@ -243,6 +243,7 @@ export const StockholmMap1986: React.FC<StockholmMap1986Props> = ({
                     {isSelected && (
                       <circle r="22" fill="none" stroke="#0369A1" strokeWidth="3" />
                     )}
+                    <circle r="28" fill="transparent" />
                     <circle
                       r="14"
                       fill={fillColor}
