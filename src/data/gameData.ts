@@ -251,3 +251,162 @@ export const BATH_STEPS: BathStepMeta[] = [
     targetStage: 'finished',
   },
 ];
+
+export type HouseRoomId = 'vardagsrum' | 'kok' | 'badrum' | 'skrivbord' | 'tradgard';
+
+export interface SimsNeeds {
+  energy: number;
+  hunger: number;
+  hygiene: number;
+  fun: number;
+  teamBond: number;
+}
+
+export interface HouseStation {
+  id: HouseRoomId;
+  name: string;
+  actionLabel: string;
+  coopActionLabel: string;
+  description: string;
+  xPct: number;
+  yPct: number;
+  girlTargetX: number;
+  girlTargetY: number;
+  dogTargetX: number;
+  dogTargetY: number;
+  thoughtEmoji: string;
+}
+
+export const HOUSE_STATIONS: HouseStation[] = [
+  {
+    id: 'vardagsrum',
+    name: 'Vardagsrummet',
+    actionLabel: 'Vila i soffan',
+    coopActionLabel: 'Lek & gör trick ihop',
+    description: 'Mys i soffan eller öva roliga hundtrick med bollen och moroten.',
+    xPct: 22,
+    yPct: 58,
+    girlTargetX: 18,
+    girlTargetY: 64,
+    dogTargetX: 28,
+    dogTargetY: 67,
+    thoughtEmoji: '⚽',
+  },
+  {
+    id: 'kok',
+    name: 'Köket',
+    actionLabel: 'Ät mellis',
+    coopActionLabel: 'Baka hundkex ihop',
+    description: 'Fyll på energi och hunger med smörgås och krispiga hundkex!',
+    xPct: 50,
+    yPct: 56,
+    girlTargetX: 46,
+    girlTargetY: 62,
+    dogTargetX: 55,
+    dogTargetY: 66,
+    thoughtEmoji: '🦴',
+  },
+  {
+    id: 'badrum',
+    name: 'Badrummet',
+    actionLabel: 'Öppna stora badet',
+    coopActionLabel: 'Bada hunden ihop',
+    description: 'Tvåla in, blås bubblor och borsta pälsen skinande ren.',
+    xPct: 79,
+    yPct: 54,
+    girlTargetX: 74,
+    girlTargetY: 61,
+    dogTargetX: 83,
+    dogTargetY: 64,
+    thoughtEmoji: '🫧',
+  },
+  {
+    id: 'skrivbord',
+    name: 'Läxhörnan',
+    actionLabel: 'Öva mattebladet',
+    coopActionLabel: 'Lös 10-kompisar ihop',
+    description: 'Sätt er vid skrivbordet och räkna veckans 10-kompisar tillsammans!',
+    xPct: 33,
+    yPct: 28,
+    girlTargetX: 29,
+    girlTargetY: 34,
+    dogTargetX: 39,
+    dogTargetY: 37,
+    thoughtEmoji: '🔟',
+  },
+  {
+    id: 'tradgard',
+    name: 'Trädgården',
+    actionLabel: 'Busa på gräset',
+    coopActionLabel: 'Leta skatt ihop',
+    description: 'Hunden nosar upp gömda mynt i gräset medan ni gräver tillsammans!',
+    xPct: 76,
+    yPct: 26,
+    girlTargetX: 70,
+    girlTargetY: 32,
+    dogTargetX: 81,
+    dogTargetY: 35,
+    thoughtEmoji: '🐾',
+  },
+];
+
+export interface CoopWant {
+  id: string;
+  title: string;
+  roomId: HouseRoomId;
+  rewardCoins: number;
+  rewardBond: number;
+  description: string;
+}
+
+export const COOP_WANTS: CoopWant[] = [
+  {
+    id: 'want-dig',
+    title: 'Nosa upp skatt i trädgården',
+    roomId: 'tradgard',
+    rewardCoins: 6,
+    rewardBond: 15,
+    description: 'Gå till Trädgården och klicka på "Leta skatt ihop".',
+  },
+  {
+    id: 'want-bath',
+    title: 'Bada bort leran tillsammans',
+    roomId: 'badrum',
+    rewardCoins: 10,
+    rewardBond: 20,
+    description: 'Gör klart ett helt bad i Badrummet.',
+  },
+  {
+    id: 'want-tricks',
+    title: 'Gör trickshow i vardagsrummet',
+    roomId: 'vardagsrum',
+    rewardCoins: 4,
+    rewardBond: 15,
+    description: 'Gå till Vardagsrummet och träna snurr & voff ihop.',
+  },
+  {
+    id: 'want-bake',
+    title: 'Baka hundkex i köket',
+    roomId: 'kok',
+    rewardCoins: 4,
+    rewardBond: 12,
+    description: 'Laga mat och dela på ett kex i Köket.',
+  },
+  {
+    id: 'want-math',
+    title: 'Räkna 10-kompisar vid skrivbordet',
+    roomId: 'skrivbord',
+    rewardCoins: 5,
+    rewardBond: 15,
+    description: 'Lös en 10-kompis i Läxhörnan eller på mattebladet.',
+  },
+];
+
+export function getCareerTitle(xp: number): { level: number; title: string; nextXp: number } {
+  if (xp < 30) return { level: 1, title: 'Nybörjar-kompisar', nextXp: 30 };
+  if (xp < 70) return { level: 2, title: 'Kvarterets Skattletare', nextXp: 70 };
+  if (xp < 120) return { level: 3, title: 'Hundsalongens Stjärnor', nextXp: 120 };
+  if (xp < 180) return { level: 4, title: 'Matte-detektiver', nextXp: 180 };
+  return { level: 5, title: 'Bästa Superteamet', nextXp: 250 };
+}
+

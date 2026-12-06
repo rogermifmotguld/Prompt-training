@@ -152,6 +152,45 @@
   }
 }
 
+@keyframes plumbob-float {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.05);
+  }
+}
+
+@keyframes walk-trot {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+  75% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+
+@keyframes trick-spin {
+  0% {
+    transform: scaleX(1) translateY(0px);
+  }
+  25% {
+    transform: scaleX(0.25) translateY(-10px);
+  }
+  50% {
+    transform: scaleX(-1) translateY(-14px);
+  }
+  75% {
+    transform: scaleX(0.25) translateY(-10px);
+  }
+  100% {
+    transform: scaleX(1) translateY(0px);
+  }
+}
+
 .animate-gentle-bob {
   animation: gentle-bob 2.8s ease-in-out infinite;
 }
@@ -208,6 +247,18 @@
   animation: pop-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+.animate-plumbob {
+  animation: plumbob-float 2s ease-in-out infinite;
+}
+
+.animate-walk-trot {
+  animation: walk-trot 0.36s ease-in-out infinite;
+}
+
+.animate-trick-spin {
+  animation: trick-spin 0.65s ease-in-out 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-gentle-bob,
   .animate-tail-wag,
@@ -219,7 +270,10 @@
   .animate-drop-fall,
   .animate-ear-perk,
   .animate-blink,
-  .animate-pop-in {
+  .animate-pop-in,
+  .animate-plumbob,
+  .animate-walk-trot,
+  .animate-trick-spin {
     animation: none !important;
   }
 }

@@ -178,3 +178,45 @@ export function playBathCompleteFanfare(muted: boolean) {
     osc.stop(start + d + 0.02);
   });
 }
+
+export function playEatCrunch(muted: boolean) {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  [0, 0.12, 0.24].forEach((offset) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const start = ctx.currentTime + offset;
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(220, start);
+    osc.frequency.exponentialRampToValueAtTime(110, start + 0.06);
+    gain.gain.setValueAtTime(0.045, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.07);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.08);
+  });
+}
+
+export function playTreasureFound(muted: boolean) {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const notes = [440, 554.37, 659.25, 880];
+  notes.forEach((f, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const start = ctx.currentTime + idx * 0.06;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, start);
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.linearRampToValueAtTime(0.1, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.27);
+  });
+}
+
